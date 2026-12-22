@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
@@ -29,7 +31,7 @@ android {
     // or from an untracked keystore.properties file in the project root. GitHub Actions fills the variables
     // from repository secrets. Without a key the release build falls back to the debug key, so it still builds,
     // but that APK must not be uploaded to a store.
-    val keyProps = java.util.Properties().apply {
+    val keyProps = Properties().apply {
         val f = rootProject.file("keystore.properties")
         if (f.exists()) f.inputStream().use { load(it) }
     }
