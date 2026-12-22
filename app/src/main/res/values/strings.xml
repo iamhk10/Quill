@@ -1,0 +1,26 @@
+<resources>
+    <string name="app_name">Quill</string>
+    <string name="widget_habits_desc">Today\'s habits. Tap a circle to tick it.</string>
+    <string name="widget_water_desc">Water progress with a quick add button.</string>
+    <string name="widget_streak_desc">Your day streak and the last 7 days at a glance.</string>
+    <string name="widget_workout_desc">Reps done today with a progress ring.</string>
+    <string name="widget_quote_desc">A short motivation line for today.</string>
+    <string name="widget_steps_desc">Only your step count, with a dial that shows goal progress.</string>
+    <string name="widget_summary_desc">Steps, water, reps and habits at a glance.</string>
+    <string name="sc_run_short">Start run</string>
+    <string name="sc_run_long">Start a run or walk</string>
+    <string name="sc_water_short">Water</string>
+    <string name="sc_water_long">Log water</string>
+    <string name="sc_plans_short">Workout plans</string>
+    <string name="sc_plans_long">Open workout plans</string>
+    <string name="sc_focus_short">Focus</string>
+    <string name="sc_focus_long">Start a focus session</string>
+    <string name="widget_rings_desc">Three glowing rings for steps, water and reps, with the average in the middle.</string>
+    <string name="widget_today_desc">Greeting, date, streak and four progress bars for your day.</string>
+    <string name="widget_runweek_desc">Your run and walk distance for the last 7 days as bars.</string>
+    <string name="widget_stepsweek_desc">Your steps for the last 7 days with the daily goal line.</string>
+    <string name="widget_rings_name">Quill Rings</string>
+    <string name="widget_today_name">Quill Today</string>
+    <string name="widget_runweek_name">Quill Run week</string>
+    <string name="widget_stepsweek_name">Quill Steps week</string>
+</resources>

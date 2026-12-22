@@ -1,0 +1,77 @@
+name: Build Quill APK
+
+on:
+  push:
+    branches: [ main, master ]
+    tags: [ 'v*' ]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      # The release key lives in repository secrets (Settings > Secrets and variables > Actions):
+      # QUILL_KEYSTORE_BASE64, QUILL_STORE_PASSWORD, QUILL_KEY_PASSWORD (alias is "quill").
+      - name: Prepare Quill release key
+        env:
+          KS_B64: ${{ secrets.QUILL_KEYSTORE_BASE64 }}
+          KS_PASS: ${{ secrets.QUILL_STORE_PASSWORD }}
+          KEY_PASS: ${{ secrets.QUILL_KEY_PASSWORD }}
+        run: |
+          if [ -n "$KS_B64" ]; then
+            echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/quill-release.keystore"
+            echo "QUILL_KEYSTORE=$RUNNER_TEMP/quill-release.keystore" >> "$GITHUB_ENV"
+            echo "QUILL_STORE_PASSWORD=$KS_PASS" >> "$GITHUB_ENV"
+            echo "QUILL_KEY_PASSWORD=${KEY_PASS:-$KS_PASS}" >> "$GITHUB_ENV"
+            echo "QUILL_KEY_ALIAS=quill" >> "$GITHUB_ENV"
+          else
+            echo "::warning::No Quill release key in secrets. The APK is signed with the debug key and is NOT store-ready."
+          fi
+
+      - name: Build release APK
+        run: gradle assembleRelease --stacktrace
+
+      - name: Name the APK Quill.apk
+        run: cp "$(ls app/build/outputs/apk/release/*.apk | head -n 1)" Quill.apk
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Quill-apk
+          path: Quill.apk
+          if-no-files-found: error
+
+      - name: Read app version
+        id: ver
+        run: echo "v=$(grep -m1 versionName app/build.gradle.kts | sed -E 's/.*"([^"]+)".*/\1/')" >> "$GITHUB_OUTPUT"
+
+      # Every push to main (and every v* tag) publishes a release with the APK and RELEASE_NOTES.md.
+      # The app's update pop-up reads this release, so bump versionName before you push.
+      - name: Publish GitHub Release
+        if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master' || startsWith(github.ref, 'refs/tags/'))
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || format('v{0}', steps.ver.outputs.v) }}
+          target_commitish: ${{ github.sha }}
+          name: Quill ${{ steps.ver.outputs.v }}
+          body_path: RELEASE_NOTES.md
+          files: Quill.apk
+          make_latest: true
